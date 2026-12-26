@@ -3,6 +3,7 @@
 #include <vector>
 #include <mutex>
 #include <atomic>
+#include <algorithm>
 
 bool isPrime(std::int32_t n)
 {
@@ -38,6 +39,7 @@ std::size_t countPrimesMutex(std::int32_t from, std::int32_t to, std::int32_t th
 
 	{
 		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
 		for (std::int32_t t = 0; t < threadCount; ++t)
 		{
 			const std::int32_t begin = from + t * step;
@@ -68,6 +70,7 @@ std::size_t countPrimesAtomic(std::int32_t from, std::int32_t to, std::int32_t t
 
 	{
 		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
 		for (std::int32_t t = 0; t < threadCount; ++t)
 		{
 			const std::int32_t begin = from + t * step;
@@ -97,6 +100,7 @@ std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t th
 
 	{
 		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
 		for (std::int32_t t = 0; t < threadCount; ++t)
 		{
 			const std::int32_t begin = from + t * step;
@@ -110,6 +114,44 @@ std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t th
 				    {
 					    if (isPrime(n))
 						    ++local;
+				    }
+
+				    count += local;
+			    });
+		}
+	}
+
+	return count;
+}
+
+std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	constexpr std::int32_t chunk = 8192;
+	std::atomic<std::size_t> count = 0;
+	std::atomic<std::int32_t> next = from;
+
+	{
+		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			workers.emplace_back(
+			    [&count, &next, to]
+			    {
+				    std::size_t local = 0;
+				    while (true)
+				    {
+					    const std::int32_t begin = next.fetch_add(chunk);
+					    if (begin >= to)
+						    break;
+
+					    const std::int32_t end = std::min(begin + chunk, to);
+
+					    for (std::int32_t n = begin; n < end; ++n)
+					    {
+						    if (isPrime(n))
+							    ++local;
+					    }
 				    }
 
 				    count += local;

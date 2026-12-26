@@ -23,6 +23,7 @@ int main()
 		measure("mutex", [threads] { return countPrimesMutex(0, 5000000, threads); });
 		measure("atomic", [threads] { return countPrimesAtomic(0, 5000000, threads); });
 		measure("local", [threads] { return countPrimesLocal(0, 5000000, threads); });
+		measure("dynamic", [threads] { return countPrimesDynamic(0, 5000000, threads); });
 	}
 
 	return 0;
