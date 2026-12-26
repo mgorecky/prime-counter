@@ -99,3 +99,20 @@ TEST(CountPrimesParallel, RangeEndingAtIntMax)
 	constexpr std::int32_t from = to - 20000;
 	EXPECT_EQ(countPrimesDynamic(from, to, 4), countPrimes(from, to));
 }
+
+TEST(CountPrimesPool, RangeEndingAtIntMax)
+{
+	constexpr std::int32_t to = std::numeric_limits<std::int32_t>::max();
+	constexpr std::int32_t from = to - 20000;
+
+	ThreadPool pool(4);
+	EXPECT_EQ(countPrimesPool(pool, from, to), countPrimes(from, to));
+}
+
+TEST(CountPrimesPool, MatchesSequentialVersion)
+{
+	ThreadPool pool(4);
+	EXPECT_EQ(countPrimesPool(pool, 0, 100000), countPrimes(0, 100000));
+	EXPECT_EQ(countPrimesPool(pool, 100, 200), countPrimes(100, 200));
+	EXPECT_EQ(countPrimesPool(pool, 10, 10), 0);
+}

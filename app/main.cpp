@@ -2,6 +2,7 @@
 #include <print>
 #include <chrono>
 #include <string_view>
+#include "primes/thread_pool.hpp"
 
 int main()
 {
@@ -24,6 +25,9 @@ int main()
 		measure("atomic", [threads] { return countPrimesAtomic(0, 5000000, threads); });
 		measure("local", [threads] { return countPrimesLocal(0, 5000000, threads); });
 		measure("dynamic", [threads] { return countPrimesDynamic(0, 5000000, threads); });
+
+		ThreadPool pool(threads);
+		measure("pool", [&pool] { return countPrimesPool(pool, 0, 5000000); });
 	}
 
 	return 0;

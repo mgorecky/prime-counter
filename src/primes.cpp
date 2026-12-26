@@ -179,3 +179,26 @@ std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t 
 
 	return count;
 }
+
+std::size_t countPrimesPool(ThreadPool& pool, std::int32_t from, std::int32_t to)
+{
+	constexpr std::int64_t chunk = 8192;
+	std::vector<std::future<std::size_t>> results;
+
+	for (std::int64_t begin = from; begin < to; begin += chunk)
+	{
+		const std::int64_t end = std::min<std::int64_t>(begin + chunk, to);
+
+		results.push_back(pool.submit(
+			[begin, end] {
+				return countPrimes(static_cast<std::int32_t>(begin),
+								   static_cast<std::int32_t>(end));
+			}));
+	}
+
+	std::size_t count = 0;
+	for (auto& result : results)
+		count += result.get();
+
+	return count;
+}
