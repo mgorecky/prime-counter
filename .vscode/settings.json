@@ -4,6 +4,7 @@
         "editor.formatOnSave": true,
         "editor.formatOnType": true,
         "editor.insertSpaces": false,
+        "editor.detectIndentation": false,
         "editor.tabSize": 4
     },
     "C_Cpp.intelliSenseEngine": "disabled",
@@ -11,6 +12,7 @@
         "--background-index",
         "--clang-tidy",
         "--header-insertion=iwyu",
+        "--function-arg-placeholders=0",
         "--compile-commands-dir=${workspaceFolder}/build"
     ],
     "cmake.useCMakePresets": "always",

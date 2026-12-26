@@ -46,17 +46,17 @@ std::size_t countPrimesMutex(std::int32_t from, std::int32_t to, std::int32_t th
 			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
 
 			workers.emplace_back(
-			    [&count, &m, begin, end]
-			    {
-				    for (std::int32_t n = begin; n < end; ++n)
-				    {
-					    if (isPrime(n))
-					    {
-						    std::lock_guard lock(m);
-						    ++count;
-					    }
-				    }
-			    });
+				[&count, &m, begin, end]
+				{
+					for (std::int32_t n = begin; n < end; ++n)
+					{
+						if (isPrime(n))
+						{
+							std::lock_guard lock(m);
+							++count;
+						}
+					}
+				});
 		}
 	}
 
@@ -77,16 +77,16 @@ std::size_t countPrimesAtomic(std::int32_t from, std::int32_t to, std::int32_t t
 			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
 
 			workers.emplace_back(
-			    [&count, begin, end]
-			    {
-				    for (std::int32_t n = begin; n < end; ++n)
-				    {
-					    if (isPrime(n))
-					    {
-						    ++count;
-					    }
-				    }
-			    });
+				[&count, begin, end]
+				{
+					for (std::int32_t n = begin; n < end; ++n)
+					{
+						if (isPrime(n))
+						{
+							++count;
+						}
+					}
+				});
 		}
 	}
 
@@ -107,17 +107,17 @@ std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t th
 			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
 
 			workers.emplace_back(
-			    [&count, begin, end]
-			    {
-				    std::size_t local = 0;
-				    for (std::int32_t n = begin; n < end; ++n)
-				    {
-					    if (isPrime(n))
-						    ++local;
-				    }
+				[&count, begin, end]
+				{
+					std::size_t local = 0;
+					for (std::int32_t n = begin; n < end; ++n)
+					{
+						if (isPrime(n))
+							++local;
+					}
 
-				    count += local;
-			    });
+					count += local;
+				});
 		}
 	}
 
@@ -136,26 +136,26 @@ std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t 
 		for (std::int32_t t = 0; t < threadCount; ++t)
 		{
 			workers.emplace_back(
-			    [&count, &next, to]
-			    {
-				    std::size_t local = 0;
-				    while (true)
-				    {
-					    const std::int32_t begin = next.fetch_add(chunk);
-					    if (begin >= to)
-						    break;
+				[&count, &next, to]
+				{
+					std::size_t local = 0;
+					while (true)
+					{
+						const std::int32_t begin = next.fetch_add(chunk);
+						if (begin >= to)
+							break;
 
-					    const std::int32_t end = std::min(begin + chunk, to);
+						const std::int32_t end = std::min(begin + chunk, to);
 
-					    for (std::int32_t n = begin; n < end; ++n)
-					    {
-						    if (isPrime(n))
-							    ++local;
-					    }
-				    }
+						for (std::int32_t n = begin; n < end; ++n)
+						{
+							if (isPrime(n))
+								++local;
+						}
+					}
 
-				    count += local;
-			    });
+					count += local;
+				});
 		}
 	}
 
