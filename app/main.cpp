@@ -1,29 +1,27 @@
 #include "primes/primes.hpp"
 #include <print>
 #include <chrono>
+#include <string_view>
 
 int main()
 {
+	auto measure = [](std::string_view name, auto function)
 	{
 		auto start = std::chrono::steady_clock::now();
-		std::size_t result = countPrimes(0, 5000000);
+		std::size_t result = function();
 		auto end = std::chrono::steady_clock::now();
 		auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
 
-		std::println("single core: found {} prime numbers in {}", result, duration);
-	}
+		std::println("{}: found {} prime numbers in {}", name, result, duration);
+	};
 
+	measure("single core", [] { return countPrimes(0, 5000000); });
+
+	for (std::int32_t threads : {2, 4, 6, 8, 16})
 	{
-		for (std::int32_t threads_count : {2, 4, 6, 8, 16})
-		{
-			auto start = std::chrono::steady_clock::now();
-			std::size_t result = countPrimesParallel(0, 5000000, threads_count);
-			auto end = std::chrono::steady_clock::now();
-			auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-
-			std::println("{} threads: found {} prime numbers in {}", threads_count, result,
-			             duration);
-		}
+		std::println("--- {} threads", threads);
+		measure("mutex", [threads] { return countPrimesMutex(0, 5000000, threads); });
+		measure("atomic", [threads] { return countPrimesAtomic(0, 5000000, threads); });
 	}
 
 	return 0;

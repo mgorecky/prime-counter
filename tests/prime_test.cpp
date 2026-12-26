@@ -66,11 +66,13 @@ TEST(CountPrimesParallel, MatchesSequentialVersion)
 {
 	for (std::int32_t threads : {1, 2, 3, 8})
 	{
-		EXPECT_EQ(countPrimesParallel(0, 100000, threads), countPrimes(0, 100000));
+		EXPECT_EQ(countPrimesMutex(0, 100000, threads), countPrimes(0, 100000));
+		EXPECT_EQ(countPrimesAtomic(0, 100000, threads), countPrimes(0, 100000));
 	}
 }
 
 TEST(CountPrimesParallel, RangeNotStartingAtZero)
 {
-	EXPECT_EQ(countPrimesParallel(100, 200, 4), countPrimes(100, 200));
+	EXPECT_EQ(countPrimesMutex(100, 200, 4), countPrimes(100, 200));
+	EXPECT_EQ(countPrimesAtomic(100, 200, 4), countPrimes(100, 200));
 }
