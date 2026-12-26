@@ -92,3 +92,10 @@ TEST(CountPrimesParallel, RejectsInvalidThreadCount)
 		EXPECT_THROW(countPrimesDynamic(0, 100, threads), std::invalid_argument);
 	}
 }
+
+TEST(CountPrimesParallel, RangeEndingAtIntMax)
+{
+	constexpr std::int32_t to = std::numeric_limits<std::int32_t>::max();
+	constexpr std::int32_t from = to - 20000;
+	EXPECT_EQ(countPrimesDynamic(from, to, 4), countPrimes(from, to));
+}

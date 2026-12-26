@@ -144,9 +144,9 @@ std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t 
 {
 	requireValidThreadCount(threadCount);
 
-	constexpr std::int32_t chunk = 8192;
+	constexpr std::int64_t chunk = 8192;
 	std::atomic<std::size_t> count = 0;
-	std::atomic<std::int32_t> next = from;
+	std::atomic<std::int64_t> next = from;
 
 	{
 		std::vector<std::jthread> workers;
@@ -159,15 +159,15 @@ std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t 
 				    std::size_t local = 0;
 				    while (true)
 				    {
-					    const std::int32_t begin = next.fetch_add(chunk);
+					    const std::int64_t begin = next.fetch_add(chunk);
 					    if (begin >= to)
 						    break;
 
-					    const std::int32_t end = std::min(begin + chunk, to);
+					    const std::int64_t end = std::min<std::int64_t>(begin + chunk, to);
 
-					    for (std::int32_t n = begin; n < end; ++n)
+					    for (std::int64_t n = begin; n < end; ++n)
 					    {
-						    if (isPrime(n))
+						    if (isPrime(static_cast<std::int32_t>(n)))
 							    ++local;
 					    }
 				    }
