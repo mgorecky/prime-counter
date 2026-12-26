@@ -1,0 +1,63 @@
+#include "primes/primes.hpp"
+#include <gtest/gtest.h>
+#include <limits>
+
+TEST(IsPrime, RejectsNegativeNumbers)
+{
+	EXPECT_FALSE(isPrime(-7));
+}
+
+TEST(IsPrime, RejectNumbersBelow2)
+{
+	for (std::int32_t n : {0, 1})
+		EXPECT_FALSE(isPrime(n));
+}
+
+TEST(IsPrime, AcceptsOnlyEvenPrime)
+{
+	EXPECT_TRUE(isPrime(2));
+}
+
+TEST(IsPrime, AcceptsPrimes)
+{
+	for (std::int32_t n : {3, 5, 7, 11, 13, 97, 7919})
+		EXPECT_TRUE(isPrime(n)) << "n = " << n;
+}
+
+TEST(IsPrime, RejectsComposites)
+{
+	for (std::int32_t n : {4, 6, 15, 21, 91, 100, 7917})
+		EXPECT_FALSE(isPrime(n)) << "n = " << n;
+}
+
+TEST(IsPrime, RejectsSquaresOfPrimes)
+{
+	for (std::int32_t n : {9, 25, 49})
+		EXPECT_FALSE(isPrime(n)) << "n = " << n;
+}
+
+TEST(IsPrime, AcceptsIntMax)
+{
+	EXPECT_TRUE(isPrime(std::numeric_limits<std::int32_t>::max()));
+}
+
+TEST(CountPrimes, EmptyRange)
+{
+	EXPECT_EQ(countPrimes(10, 10), 0);
+}
+
+TEST(CountPrimes, SmallRange)
+{
+	EXPECT_EQ(countPrimes(0, 10), 4);
+}
+
+TEST(CountPrimes, UpperBoundIsExcluded)
+{
+	EXPECT_EQ(countPrimes(0, 7), 3);
+	EXPECT_EQ(countPrimes(0, 8), 4);
+}
+
+TEST(CountPrimes, AdjacentRangesSumToWhole)
+{
+	EXPECT_EQ(countPrimes(0, 7) + countPrimes(7, 14), countPrimes(0, 14));
+}
