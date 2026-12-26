@@ -5,7 +5,7 @@ ColumnLimit: 100
 IndentWidth: 4
 TabWidth: 4
 UseTab: ForContinuationAndIndentation
-AccessModifierOffset: -4
+IndentAccessModifiers: true
 BreakBeforeBraces: Allman
 PointerAlignment: Left
 AllowShortFunctionsOnASingleLine: Inline
