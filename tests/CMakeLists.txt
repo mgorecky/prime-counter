@@ -17,3 +17,12 @@ target_link_libraries(primes_tests PRIVATE primes GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(primes_tests PROPERTIES TIMEOUT 10)
+
+add_test(NAME Cli.CountsPrimes COMMAND prime-counter 0 100 4)
+set_tests_properties(Cli.CountsPrimes PROPERTIES PASS_REGULAR_EXPRESSION "^25\n$")
+
+add_test(NAME Cli.RejectsText COMMAND prime-counter 0 abc 4)
+add_test(NAME Cli.RejectsZeroThreads COMMAND prime-counter 0 100 0)
+add_test(NAME Cli.RejectsMissingArguments COMMAND prime-counter 0)
+set_tests_properties(Cli.RejectsText Cli.RejectsZeroThreads Cli.RejectsMissingArguments
+	PROPERTIES WILL_FAIL ON)
