@@ -3,8 +3,10 @@
 #include <chrono>
 #include <string_view>
 #include "primes/thread_pool.hpp"
+#include <cstdio>
+#include "primes/parse.hpp"
 
-int main()
+void runBenchmark()
 {
 	auto measure = [](std::string_view name, auto function)
 	{
@@ -29,6 +31,38 @@ int main()
 		ThreadPool pool(threads);
 		measure("pool", [&pool] { return countPrimesPool(pool, 0, 5000000); });
 	}
+}
 
+int main(int argc, char* argv[])
+{
+	if (argc == 1)
+	{
+		runBenchmark();
+		return 0;
+	}
+
+	if (argc != 4)
+	{
+		std::println(stderr, "usage: prime-counter [FROM TO THREADS]");
+		return 1;
+	}
+
+	const auto from = parseNumber(argv[1]);
+	const auto to = parseNumber(argv[2]);
+	const auto threads = parseNumber(argv[3]);
+
+	if (!from || !to || !threads)
+	{
+		std::println(stderr, "error: FROM, TO and THREADS must be whole numbers up to INT_MAX");
+		return 1;
+	}
+
+	if (*from > *to || *threads < 1 || *threads > 256)
+	{
+		std::println(stderr, "error: FROM must not be greater than TO, THREADS must be 1-256");
+		return 1;
+	}
+
+	std::println("{}", countPrimesDynamic(*from, *to, *threads));
 	return 0;
 }
