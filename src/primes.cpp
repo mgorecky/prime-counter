@@ -89,3 +89,33 @@ std::size_t countPrimesAtomic(std::int32_t from, std::int32_t to, std::int32_t t
 
 	return count;
 }
+
+std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	std::atomic<std::size_t> count = 0;
+	const std::int32_t step = (to - from) / threadCount;
+
+	{
+		std::vector<std::jthread> workers;
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			const std::int32_t begin = from + t * step;
+			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
+
+			workers.emplace_back(
+			    [&count, begin, end]
+			    {
+				    std::size_t local = 0;
+				    for (std::int32_t n = begin; n < end; ++n)
+				    {
+					    if (isPrime(n))
+						    ++local;
+				    }
+
+				    count += local;
+			    });
+		}
+	}
+
+	return count;
+}
