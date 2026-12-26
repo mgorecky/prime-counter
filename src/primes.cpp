@@ -1,4 +1,7 @@
 #include "primes/primes.hpp"
+#include <thread>
+#include <vector>
+#include <mutex>
 
 bool isPrime(std::int32_t n)
 {
@@ -21,6 +24,37 @@ std::size_t countPrimes(std::int32_t from, std::int32_t to)
 	{
 		if (isPrime(n))
 			++count;
+	}
+
+	return count;
+}
+
+std::size_t countPrimesParallel(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	std::mutex m;
+	std::size_t count = 0;
+	const std::int32_t step = (to - from) / threadCount;
+
+	{
+		std::vector<std::jthread> workers;
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			const std::int32_t begin = from + t * step;
+			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
+
+			workers.emplace_back(
+			    [&count, &m, begin, end]
+			    {
+				    for (std::int32_t n = begin; n < end; ++n)
+				    {
+					    if (isPrime(n))
+					    {
+						    std::lock_guard lock(m);
+						    ++count;
+					    }
+				    }
+			    });
+		}
 	}
 
 	return count;

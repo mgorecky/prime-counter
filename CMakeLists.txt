@@ -8,6 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(primes src/primes.cpp)
 target_include_directories(primes PUBLIC include)
 
+find_package(Threads REQUIRED)
+target_link_libraries(primes PUBLIC Threads::Threads)
+
+
 add_executable(prime-counter app/main.cpp)
 target_link_libraries(prime-counter PRIVATE primes)
 

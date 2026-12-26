@@ -61,3 +61,16 @@ TEST(CountPrimes, AdjacentRangesSumToWhole)
 {
 	EXPECT_EQ(countPrimes(0, 7) + countPrimes(7, 14), countPrimes(0, 14));
 }
+
+TEST(CountPrimesParallel, MatchesSequentialVersion)
+{
+	for (std::int32_t threads : {1, 2, 3, 8})
+	{
+		EXPECT_EQ(countPrimesParallel(0, 100000, threads), countPrimes(0, 100000));
+	}
+}
+
+TEST(CountPrimesParallel, RangeNotStartingAtZero)
+{
+	EXPECT_EQ(countPrimesParallel(100, 200, 4), countPrimes(100, 200));
+}
