@@ -1,4 +1,9 @@
 #include "primes/primes.hpp"
+#include <thread>
+#include <vector>
+#include <mutex>
+#include <atomic>
+#include <algorithm>
 
 bool isPrime(std::int32_t n)
 {
@@ -21,6 +26,137 @@ std::size_t countPrimes(std::int32_t from, std::int32_t to)
 	{
 		if (isPrime(n))
 			++count;
+	}
+
+	return count;
+}
+
+std::size_t countPrimesMutex(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	std::mutex m;
+	std::size_t count = 0;
+	const std::int32_t step = (to - from) / threadCount;
+
+	{
+		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			const std::int32_t begin = from + t * step;
+			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
+
+			workers.emplace_back(
+			    [&count, &m, begin, end]
+			    {
+				    for (std::int32_t n = begin; n < end; ++n)
+				    {
+					    if (isPrime(n))
+					    {
+						    std::lock_guard lock(m);
+						    ++count;
+					    }
+				    }
+			    });
+		}
+	}
+
+	return count;
+}
+
+std::size_t countPrimesAtomic(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	std::atomic<std::size_t> count = 0;
+	const std::int32_t step = (to - from) / threadCount;
+
+	{
+		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			const std::int32_t begin = from + t * step;
+			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
+
+			workers.emplace_back(
+			    [&count, begin, end]
+			    {
+				    for (std::int32_t n = begin; n < end; ++n)
+				    {
+					    if (isPrime(n))
+					    {
+						    ++count;
+					    }
+				    }
+			    });
+		}
+	}
+
+	return count;
+}
+
+std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	std::atomic<std::size_t> count = 0;
+	const std::int32_t step = (to - from) / threadCount;
+
+	{
+		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			const std::int32_t begin = from + t * step;
+			const std::int32_t end = (t == threadCount - 1) ? to : begin + step;
+
+			workers.emplace_back(
+			    [&count, begin, end]
+			    {
+				    std::size_t local = 0;
+				    for (std::int32_t n = begin; n < end; ++n)
+				    {
+					    if (isPrime(n))
+						    ++local;
+				    }
+
+				    count += local;
+			    });
+		}
+	}
+
+	return count;
+}
+
+std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t threadCount)
+{
+	constexpr std::int32_t chunk = 8192;
+	std::atomic<std::size_t> count = 0;
+	std::atomic<std::int32_t> next = from;
+
+	{
+		std::vector<std::jthread> workers;
+		workers.reserve(static_cast<std::size_t>(threadCount));
+		for (std::int32_t t = 0; t < threadCount; ++t)
+		{
+			workers.emplace_back(
+			    [&count, &next, to]
+			    {
+				    std::size_t local = 0;
+				    while (true)
+				    {
+					    const std::int32_t begin = next.fetch_add(chunk);
+					    if (begin >= to)
+						    break;
+
+					    const std::int32_t end = std::min(begin + chunk, to);
+
+					    for (std::int32_t n = begin; n < end; ++n)
+					    {
+						    if (isPrime(n))
+							    ++local;
+					    }
+				    }
+
+				    count += local;
+			    });
+		}
 	}
 
 	return count;
