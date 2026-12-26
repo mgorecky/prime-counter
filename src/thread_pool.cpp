@@ -1,6 +1,5 @@
 #include "primes/thread_pool.hpp"
 #include <stdexcept>
-#include <utility>
 
 ThreadPool::ThreadPool(std::int32_t threadCount)
 {
@@ -23,9 +22,4 @@ ThreadPool::ThreadPool(std::int32_t threadCount)
 ThreadPool::~ThreadPool()
 {
 	queue_.close();
-}
-
-void ThreadPool::submit(Task task)
-{
-	queue_.push(std::move(task));
 }

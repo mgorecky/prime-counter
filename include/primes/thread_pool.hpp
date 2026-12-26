@@ -3,6 +3,9 @@
 #include <cstdint>
 #include <thread>
 #include <vector>
+#include <future>
+#include <type_traits>
+#include <utility>
 
 class ThreadPool
 {
@@ -10,7 +13,15 @@ class ThreadPool
 		explicit ThreadPool(std::int32_t threadCount);
 		~ThreadPool();
 
-		void submit(Task task);
+		template <typename F> auto submit(F function)
+		{
+			using Result = std::invoke_result_t<F&>;
+
+			std::packaged_task<Result()> task(std::move(function));
+			std::future<Result> future = task.get_future();
+			queue_.push(std::move(task));
+			return future;
+		}
 
 	private:
 		TaskQueue queue_;

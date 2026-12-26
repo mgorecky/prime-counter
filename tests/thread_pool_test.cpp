@@ -26,3 +26,17 @@ TEST(ThreadPool, RejectsInvalidThreadCount)
 	EXPECT_THROW(ThreadPool(0), std::invalid_argument);
 	EXPECT_THROW(ThreadPool(-1), std::invalid_argument);
 }
+
+TEST(ThreadPool, ReturnsResultThroughFuture)
+{
+	ThreadPool pool(2);
+	std::future<int> result = pool.submit([] { return 6 * 7; });
+	EXPECT_EQ(result.get(), 42); // odbierz wynik
+}
+
+TEST(ThreadPool, PassesExceptionThroughFuture)
+{
+	ThreadPool pool(2);
+	auto result = pool.submit([] { throw std::runtime_error("boom"); });
+	EXPECT_THROW(result.get(), std::runtime_error);
+}
