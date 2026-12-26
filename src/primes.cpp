@@ -4,6 +4,16 @@
 #include <mutex>
 #include <atomic>
 #include <algorithm>
+#include <stdexcept>
+
+namespace
+{
+void requireValidThreadCount(std::int32_t threadCount)
+{
+	if (threadCount <= 0)
+		throw std::invalid_argument("threadCount must be at least 1");
+}
+} // namespace
 
 bool isPrime(std::int32_t n)
 {
@@ -33,6 +43,8 @@ std::size_t countPrimes(std::int32_t from, std::int32_t to)
 
 std::size_t countPrimesMutex(std::int32_t from, std::int32_t to, std::int32_t threadCount)
 {
+	requireValidThreadCount(threadCount);
+
 	std::mutex m;
 	std::size_t count = 0;
 	const std::int32_t step = (to - from) / threadCount;
@@ -65,6 +77,8 @@ std::size_t countPrimesMutex(std::int32_t from, std::int32_t to, std::int32_t th
 
 std::size_t countPrimesAtomic(std::int32_t from, std::int32_t to, std::int32_t threadCount)
 {
+	requireValidThreadCount(threadCount);
+
 	std::atomic<std::size_t> count = 0;
 	const std::int32_t step = (to - from) / threadCount;
 
@@ -95,6 +109,8 @@ std::size_t countPrimesAtomic(std::int32_t from, std::int32_t to, std::int32_t t
 
 std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t threadCount)
 {
+	requireValidThreadCount(threadCount);
+
 	std::atomic<std::size_t> count = 0;
 	const std::int32_t step = (to - from) / threadCount;
 
@@ -126,9 +142,11 @@ std::size_t countPrimesLocal(std::int32_t from, std::int32_t to, std::int32_t th
 
 std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t threadCount)
 {
-	constexpr std::int32_t chunk = 8192;
+	requireValidThreadCount(threadCount);
+
+	constexpr std::int64_t chunk = 8192;
 	std::atomic<std::size_t> count = 0;
-	std::atomic<std::int32_t> next = from;
+	std::atomic<std::int64_t> next = from;
 
 	{
 		std::vector<std::jthread> workers;
@@ -141,15 +159,15 @@ std::size_t countPrimesDynamic(std::int32_t from, std::int32_t to, std::int32_t 
 					std::size_t local = 0;
 					while (true)
 					{
-						const std::int32_t begin = next.fetch_add(chunk);
+						const std::int64_t begin = next.fetch_add(chunk);
 						if (begin >= to)
 							break;
 
-						const std::int32_t end = std::min(begin + chunk, to);
+						const std::int64_t end = std::min<std::int64_t>(begin + chunk, to);
 
-						for (std::int32_t n = begin; n < end; ++n)
+						for (std::int64_t n = begin; n < end; ++n)
 						{
-							if (isPrime(n))
+							if (isPrime(static_cast<std::int32_t>(n)))
 								++local;
 						}
 					}

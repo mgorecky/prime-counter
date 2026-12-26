@@ -16,4 +16,4 @@ add_executable(primes_tests prime_test.cpp)
 target_link_libraries(primes_tests PRIVATE primes GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(primes_tests)
+gtest_discover_tests(primes_tests PROPERTIES TIMEOUT 10)

@@ -1,6 +1,7 @@
 #include "primes/primes.hpp"
 #include <gtest/gtest.h>
 #include <limits>
+#include <stdexcept>
 
 TEST(IsPrime, RejectsNegativeNumbers)
 {
@@ -79,4 +80,22 @@ TEST(CountPrimesParallel, RangeNotStartingAtZero)
 	EXPECT_EQ(countPrimesAtomic(100, 200, 4), countPrimes(100, 200));
 	EXPECT_EQ(countPrimesLocal(100, 200, 4), countPrimes(100, 200));
 	EXPECT_EQ(countPrimesDynamic(100, 200, 4), countPrimes(100, 200));
+}
+
+TEST(CountPrimesParallel, RejectsInvalidThreadCount)
+{
+	for (std::int32_t threads : {0, -1})
+	{
+		EXPECT_THROW(countPrimesMutex(0, 100, threads), std::invalid_argument);
+		EXPECT_THROW(countPrimesAtomic(0, 100, threads), std::invalid_argument);
+		EXPECT_THROW(countPrimesLocal(0, 100, threads), std::invalid_argument);
+		EXPECT_THROW(countPrimesDynamic(0, 100, threads), std::invalid_argument);
+	}
+}
+
+TEST(CountPrimesParallel, RangeEndingAtIntMax)
+{
+	constexpr std::int32_t to = std::numeric_limits<std::int32_t>::max();
+	constexpr std::int32_t from = to - 20000;
+	EXPECT_EQ(countPrimesDynamic(from, to, 4), countPrimes(from, to));
 }
