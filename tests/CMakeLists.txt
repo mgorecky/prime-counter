@@ -12,7 +12,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
-add_executable(primes_tests prime_test.cpp task_queue_test.cpp)
+add_executable(primes_tests prime_test.cpp task_queue_test.cpp thread_pool_test.cpp)
 target_link_libraries(primes_tests PRIVATE primes GTest::gtest_main)
 
 include(GoogleTest)
