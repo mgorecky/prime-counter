@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(primes src/primes.cpp src/task_queue.cpp src/thread_pool.cpp)
+add_library(primes src/primes.cpp src/task_queue.cpp src/thread_pool.cpp src/parse.cpp)
 target_include_directories(primes PUBLIC include)
 
 find_package(Threads REQUIRED)
