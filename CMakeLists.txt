@@ -22,3 +22,8 @@ include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+
+option(PRIMES_BUILD_BENCHMARKS "Build benchmarks" OFF)
+if(PRIMES_BUILD_BENCHMARKS)
+    add_subdirectory(bench)
+endif()
