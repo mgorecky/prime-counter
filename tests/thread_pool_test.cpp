@@ -31,7 +31,7 @@ TEST(ThreadPool, ReturnsResultThroughFuture)
 {
 	ThreadPool pool(2);
 	std::future<int> result = pool.submit([] { return 6 * 7; });
-	EXPECT_EQ(result.get(), 42); // odbierz wynik
+	EXPECT_EQ(result.get(), 42);
 }
 
 TEST(ThreadPool, PassesExceptionThroughFuture)
