@@ -21,7 +21,7 @@ The primality test is simple trial division on purpose. The project is about spl
 
 ## Results
 
-Measured with Google Benchmark on an Intel Core i9-12900K (WSL2, 16 logical CPUs, Clang 18, Release build).
+Measured with Google Benchmark on an Intel Core i9-12900K with E-cores disabled (8 cores, 16 threads), in WSL2, built with Clang 18 in Release mode.
 
 Range 0 to 5,000,000. One thread takes 807 ms.
 
