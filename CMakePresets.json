@@ -14,21 +14,21 @@
         {
             "name": "debug",
             "displayName": "Debug",
-            "description": "Bez optymalizacji, do debugowania",
+            "description": "No optimization, for debugging",
             "inherits": "base",
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
         },
         {
             "name": "release",
             "displayName": "Release",
-            "description": "Pełna optymalizacja, do pomiaru czasu",
+            "description": "Full optimization, for measuring performance",
             "inherits": "base",
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "PRIMES_BUILD_BENCHMARKS": "ON" }
         },
         {
             "name": "asan",
             "displayName": "ASan + UBSan",
-            "description": "Wykrywa błędy pamięci i niezdefiniowane zachowania",
+            "description": "Detects memory errors and undefined behavior",
             "inherits": "base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "RelWithDebInfo",
@@ -38,7 +38,7 @@
         {
             "name": "tsan",
             "displayName": "TSan",
-            "description": "Wykrywa wyścigi danych między wątkami",
+            "description": "Detects data races between threads",
             "inherits": "base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "RelWithDebInfo",

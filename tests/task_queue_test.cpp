@@ -79,7 +79,7 @@ TEST(TaskQueue, CloseWakesWaitingThreads)
 				});
 		}
 
-		queue.close(); // po pętli, ale jeszcze w tej klamrze
+		queue.close();
 	}
 	EXPECT_EQ(finished, 4);
 }
