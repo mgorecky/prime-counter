@@ -23,7 +23,7 @@
             "displayName": "Release",
             "description": "Pełna optymalizacja, do pomiaru czasu",
             "inherits": "base",
-            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "PRIMES_BUILD_BENCHMARKS": "ON" }
         },
         {
             "name": "asan",
